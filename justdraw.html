@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JUST DRAW</title>
+  <style>
+    :root {
+      --bg: #07090d;
+      --panel: #111620;
+      --panel-2: #171d28;
+      --line: #273142;
+      --text: #f7f8fb;
+      --muted: #9ca8ba;
+      --accent: #42d9c8;
+      --accent-2: #ffcf5a;
+      --danger: #ff607d;
+      --shadow: 0 22px 70px rgba(0, 0, 0, .42);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(66, 217, 200, .16), transparent 34%),
+        radial-gradient(circle at 84% 2%, rgba(255, 207, 90, .12), transparent 30%),
+        linear-gradient(135deg, #07090d 0%, #0c1119 48%, #080a0f 100%);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+      background: rgba(8, 11, 16, .84);
+      backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 180px;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(66, 217, 200, .4);
+      border-radius: 8px;
+      background: linear-gradient(145deg, rgba(66, 217, 200, .22), rgba(255, 207, 90, .12));
+      box-shadow: inset 0 0 22px rgba(66, 217, 200, .1);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    .brand span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .actions,
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .main {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      min-height: 0;
+    }
+
+    .sidebar {
+      display: grid;
+      align-content: start;
+      gap: 14px;
+      overflow: auto;
+      padding: 16px;
+      border-right: 1px solid rgba(255, 255, 255, .08);
+      background: rgba(13, 17, 24, .82);
+      backdrop-filter: blur(16px);
+    }
+
+    .group {
+      padding: 13px;
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 8px;
+      background: rgba(17, 22, 32, .9);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, .18);
+    }
+
+    .group-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .icon-btn,
+    .command-btn {
+      display: inline-grid;
+      place-items: center;
+      min-width: 42px;
+      height: 42px;
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 8px;
+      color: var(--text);
+      background: #161c27;
+      cursor: pointer;
+      transition: transform .16s ease, border-color .16s ease, background .16s ease, color .16s ease;
+    }
+
+    .command-btn {
+      grid-auto-flow: column;
+      gap: 8px;
+      padding: 0 12px;
+      width: auto;
+      white-space: nowrap;
+    }
+
+    .icon-btn:hover,
+    .command-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(66, 217, 200, .55);
+      background: #1c2431;
+    }
+
+    .icon-btn.active {
+      border-color: var(--accent);
+      color: #061110;
+      background: var(--accent);
+    }
+
+    .danger:hover {
+      border-color: rgba(255, 96, 125, .6);
+      color: #fff;
+    }
+
+    .primary {
+      border-color: rgba(66, 217, 200, .75);
+      color: #071412;
+      background: var(--accent);
+      font-weight: 800;
+    }
+
+    .primary:hover {
+      background: #5be6d8;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 36px;
+      padding: 8px 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .switch-row input {
+      width: 38px;
+      height: 20px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    label,
+    .value-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 42px;
+      padding: 3px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 8px;
+      background: #0d121a;
+      cursor: pointer;
+    }
+
+    select,
+    .text-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 10px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 8px;
+      color: var(--text);
+      background: #0d121a;
+      outline: none;
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .swatch {
+      width: 100%;
+      aspect-ratio: 1;
+      border: 2px solid rgba(255, 255, 255, .12);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .swatch.active {
+      border-color: #fff;
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      display: grid;
+      min-width: 0;
+      min-height: 0;
+      padding: 18px;
+    }
+
+    .stage {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 8px;
+      background: #0f141d;
+      box-shadow: var(--shadow);
+    }
+
+    .stage::before,
+    .stage::after {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .18s ease;
+      content: "";
+    }
+
+    .stage.grid-on::before {
+      opacity: .28;
+      background-image:
+        linear-gradient(rgba(66, 217, 200, .22) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(66, 217, 200, .22) 1px, transparent 1px);
+      background-size: 34px 34px;
+      mix-blend-mode: multiply;
+    }
+
+    .stage.paper-on::after {
+      opacity: .2;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(0, 0, 0, .2) 0 1px, transparent 1px),
+        radial-gradient(circle at 70% 60%, rgba(255, 255, 255, .5) 0 1px, transparent 1px);
+      background-size: 18px 18px, 22px 22px;
+      mix-blend-mode: multiply;
+    }
+
+    canvas {
+      position: relative;
+      z-index: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+      background: #fbfbf6;
+    }
+
+    .status {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: calc(100% - 32px);
+      padding: 8px 10px;
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 8px;
+      color: var(--muted);
+      background: rgba(8, 11, 16, .72);
+      backdrop-filter: blur(10px);
+      font-size: 12px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+    }
+
+    .brush-preview {
+      width: 100%;
+      height: 76px;
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 8px;
+      background:
+        linear-gradient(45deg, rgba(255, 255, 255, .04) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255, 255, 255, .04) 25%, transparent 25%),
+        #0d121a;
+      background-size: 18px 18px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 10;
+      max-width: min(330px, calc(100vw - 36px));
+      padding: 12px 14px;
+      border: 1px solid rgba(66, 217, 200, .34);
+      border-radius: 8px;
+      color: var(--text);
+      background: rgba(17, 22, 32, .95);
+      box-shadow: var(--shadow);
+      transform: translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    svg {
+      width: 19px;
+      height: 19px;
+      stroke-width: 2;
+    }
+
+    @media (max-width: 860px) {
+      body {
+        overflow: auto;
+      }
+
+      .app {
+        min-height: 100%;
+        height: auto;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .main {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        border-right: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, .08);
+      }
+
+      .canvas-wrap {
+        min-height: 62vh;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .sidebar {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar,
+      .actions {
+        width: 100%;
+      }
+
+      .command-btn {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand" aria-label="JUST DRAW">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M4 20h16"></path>
+            <path d="m14.7 4.5 4.8 4.8-9.9 9.9H4.8v-4.8z"></path>
+            <path d="m13 6 5 5"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>JUST DRAW</h1>
+          <span>Sketch, paint, save, export</span>
+        </div>
+      </div>
+
+      <div class="toolbar" aria-label="Quick actions">
+        <button class="icon-btn" id="undoBtn" type="button" title="Undo" aria-label="Undo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-15-6.7L3 13"></path></svg>
+        </button>
+        <button class="icon-btn" id="redoBtn" type="button" title="Redo" aria-label="Redo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 7v6h-6"></path><path d="M3 17a9 9 0 0 1 15-6.7L21 13"></path></svg>
+        </button>
+        <button class="command-btn" id="saveBtn" type="button" title="Save to this browser">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"></path><path d="M17 21v-8H7v8"></path><path d="M7 3v5h8"></path></svg>
+          Save
+        </button>
+        <button class="command-btn primary" id="downloadBtn" type="button" title="Download PNG">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="M7 10l5 5 5-5"></path><path d="M12 15V3"></path></svg>
+          Download
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+      <aside class="sidebar" aria-label="Drawing controls">
+        <section class="group">
+          <h2 class="group-title">Tools</h2>
+          <div class="tool-grid">
+            <button class="icon-btn active" data-tool="pen" type="button" title="Pen" aria-label="Pen">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 19l7-7 3 3-7 7-3-3Z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18"></path><path d="M2 2l7.6 7.6"></path><circle cx="11" cy="11" r="2"></circle></svg>
+            </button>
+            <button class="icon-btn" data-tool="marker" type="button" title="Marker" aria-label="Marker">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m9 11 6 6"></path><path d="m5 19 2-6L17 3l4 4L11 17l-6 2Z"></path></svg>
+            </button>
+            <button class="icon-btn" data-tool="spray" type="button" title="Spray" aria-label="Spray">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 10h6"></path><path d="M4 14h6"></path><path d="M10 8v8"></path><path d="M14 7h.01"></path><path d="M17 10h.01"></path><path d="M15 14h.01"></path><path d="M20 7h.01"></path><path d="M21 13h.01"></path></svg>
+            </button>
+            <button class="icon-btn" data-tool="eraser" type="button" title="Eraser" aria-label="Eraser">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m7 21-4-4L14 6l7 7-8 8H7Z"></path><path d="m14 6 7 7"></path><path d="M5 19h16"></path></svg>
+            </button>
+            <button class="icon-btn" data-tool="line" type="button" title="Straight line" aria-label="Straight line">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 19 19 5"></path><path d="M5 19h4"></path><path d="M5 19v-4"></path><path d="M19 5h-4"></path><path d="M19 5v4"></path></svg>
+            </button>
+            <button class="icon-btn" data-tool="fill" type="button" title="Fill canvas" aria-label="Fill canvas">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m19 11-8-8-8 8 8 8 8-8Z"></path><path d="m12 20 7-7"></path><path d="M19 19h.01"></path></svg>
+            </button>
+          </div>
+        </section>
+
+        <section class="group">
+          <h2 class="group-title">Color</h2>
+          <input id="colorPicker" type="color" value="#42d9c8" aria-label="Brush color">
+          <div class="swatches" id="swatches" aria-label="Color swatches"></div>
+        </section>
+
+        <section class="group">
+          <h2 class="group-title">Brush</h2>
+          <canvas class="brush-preview" id="preview" width="260" height="76" aria-label="Brush preview"></canvas>
+          <div class="field">
+            <div class="value-row"><label for="sizeRange">Size</label><span id="sizeValue">12 px</span></div>
+            <input id="sizeRange" type="range" min="1" max="80" value="12">
+          </div>
+          <div class="field">
+            <div class="value-row"><label for="opacityRange">Opacity</label><span id="opacityValue">100%</span></div>
+            <input id="opacityRange" type="range" min="5" max="100" value="100">
+          </div>
+          <div class="field">
+            <label for="lineCap">Stroke style</label>
+            <select id="lineCap">
+              <option value="round">Round</option>
+              <option value="square">Square</option>
+              <option value="butt">Flat</option>
+            </select>
+          </div>
+          <label class="switch-row" for="glowToggle">Glow ink <input id="glowToggle" type="checkbox"></label>
+          <label class="switch-row" for="mirrorToggle">Mirror draw <input id="mirrorToggle" type="checkbox"></label>
+        </section>
+
+        <section class="group">
+          <h2 class="group-title">Canvas</h2>
+          <div class="field">
+            <label for="backgroundPicker">Background</label>
+            <input id="backgroundPicker" type="color" value="#fbfbf6" aria-label="Canvas background color">
+          </div>
+          <div class="field">
+            <label for="fileName">File name</label>
+            <input class="text-input" id="fileName" type="text" value="my-dark-studio-art" maxlength="42">
+          </div>
+          <label class="switch-row" for="gridToggle">Neon grid <input id="gridToggle" type="checkbox"></label>
+          <label class="switch-row" for="paperToggle">Soft paper texture <input id="paperToggle" type="checkbox"></label>
+          <label class="switch-row" for="soundToggle">Cute draw sound <input id="soundToggle" type="checkbox" checked></label>
+          <div class="actions" style="margin-top: 12px;">
+            <button class="command-btn" id="newBtn" type="button" title="New canvas">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+              New
+            </button>
+            <button class="command-btn danger" id="clearBtn" type="button" title="Clear canvas">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+              Clear
+            </button>
+          </div>
+        </section>
+      </aside>
+
+      <section class="canvas-wrap" aria-label="Drawing area">
+        <div class="stage" id="stage">
+          <canvas id="canvas" aria-label="Drawing canvas"></canvas>
+          <div class="status"><span class="dot"></span><span id="statusText">Ready to draw</span></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const canvas = document.querySelector("#canvas");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const stage = document.querySelector("#stage");
+    const preview = document.querySelector("#preview");
+    const pctx = preview.getContext("2d");
+
+    const controls = {
+      color: document.querySelector("#colorPicker"),
+      background: document.querySelector("#backgroundPicker"),
+      size: document.querySelector("#sizeRange"),
+      opacity: document.querySelector("#opacityRange"),
+      cap: document.querySelector("#lineCap"),
+      fileName: document.querySelector("#fileName"),
+      glow: document.querySelector("#glowToggle"),
+      mirror: document.querySelector("#mirrorToggle"),
+      grid: document.querySelector("#gridToggle"),
+      paper: document.querySelector("#paperToggle"),
+      sound: document.querySelector("#soundToggle"),
+      sizeValue: document.querySelector("#sizeValue"),
+      opacityValue: document.querySelector("#opacityValue"),
+      status: document.querySelector("#statusText"),
+      toast: document.querySelector("#toast")
+    };
+
+    const swatchColors = ["#42d9c8", "#ffcf5a", "#ff607d", "#8ef06f", "#ffffff", "#10131a", "#52a7ff", "#f47dff", "#ff8a3d", "#9bffdf", "#b7c5ff", "#2c3442"];
+    const state = {
+      tool: "pen",
+      drawing: false,
+      last: null,
+      history: [],
+      redo: [],
+      background: controls.background.value,
+      lineStart: null,
+      lineSnapshot: null,
+      audio: null,
+      lastSoundAt: 0,
+      maxHistory: 30
+    };
+
+    function fitCanvas() {
+      const rect = stage.getBoundingClientRect();
+      const image = canvas.width && canvas.height ? ctx.getImageData(0, 0, canvas.width, canvas.height) : null;
+      const ratio = Math.max(window.devicePixelRatio || 1, 1);
+      canvas.width = Math.max(320, Math.floor(rect.width * ratio));
+      canvas.height = Math.max(320, Math.floor(rect.height * ratio));
+      canvas.style.width = rect.width + "px";
+      canvas.style.height = rect.height + "px";
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      fillBackground();
+      if (image) {
+        const temp = document.createElement("canvas");
+        temp.width = image.width;
+        temp.height = image.height;
+        temp.getContext("2d").putImageData(image, 0, 0);
+        ctx.drawImage(temp, 0, 0, rect.width, rect.height);
+      } else {
+        loadSaved();
+      }
+    }
+
+    function fillBackground() {
+      const rect = stage.getBoundingClientRect();
+      ctx.save();
+      ctx.globalCompositeOperation = "destination-over";
+      ctx.fillStyle = state.background;
+      ctx.fillRect(0, 0, rect.width, rect.height);
+      ctx.restore();
+    }
+
+    function getPoint(event) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top
+      };
+    }
+
+    function configureStroke() {
+      ctx.lineWidth = Number(controls.size.value);
+      ctx.lineCap = controls.cap.value;
+      ctx.lineJoin = "round";
+      ctx.globalAlpha = state.tool === "eraser" ? 1 : Number(controls.opacity.value) / 100;
+      ctx.strokeStyle = state.tool === "eraser" ? state.background : controls.color.value;
+      ctx.fillStyle = state.tool === "eraser" ? state.background : controls.color.value;
+      ctx.globalCompositeOperation = "source-over";
+      ctx.shadowBlur = controls.glow.checked && state.tool !== "eraser" ? Number(controls.size.value) * .55 : 0;
+      ctx.shadowColor = controls.color.value;
+    }
+
+    function beginDraw(event) {
+      const point = getPoint(event);
+      saveHistory();
+      state.redo = [];
+      if (state.tool === "fill") {
+        fillWithColor();
+        playCuteSound(point, true);
+        controls.status.textContent = "Canvas filled";
+        return;
+      }
+      state.drawing = true;
+      state.last = point;
+      state.lineStart = point;
+      state.lineSnapshot = state.tool === "line" ? ctx.getImageData(0, 0, canvas.width, canvas.height) : null;
+      configureStroke();
+      if (state.tool === "spray") spray(state.last);
+      else if (state.tool !== "line") drawDot(state.last);
+      playCuteSound(point, true);
+      controls.status.textContent = `${toolLabel()} active`;
+    }
+
+    function moveDraw(event) {
+      if (!state.drawing) return;
+      const point = getPoint(event);
+      configureStroke();
+      if (state.tool === "spray") {
+        spray(point);
+      } else if (state.tool === "line") {
+        ctx.putImageData(state.lineSnapshot, 0, 0);
+        drawLine(state.lineStart, point);
+      } else {
+        drawLine(state.last, point);
+      }
+      playCuteSound(point);
+      state.last = point;
+    }
+
+    function endDraw() {
+      if (!state.drawing) return;
+      state.drawing = false;
+      state.last = null;
+      state.lineStart = null;
+      state.lineSnapshot = null;
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+      ctx.shadowBlur = 0;
+      controls.status.textContent = "Drawing saved in history";
+    }
+
+    function drawLine(from, to) {
+      ctx.beginPath();
+      ctx.moveTo(from.x, from.y);
+      ctx.lineTo(to.x, to.y);
+      if (state.tool === "marker") {
+        ctx.globalAlpha = Math.min(Number(controls.opacity.value) / 100, .42);
+        ctx.lineWidth = Number(controls.size.value) * 1.75;
+      }
+      ctx.stroke();
+      if (controls.mirror.checked) {
+        const rect = stage.getBoundingClientRect();
+        ctx.beginPath();
+        ctx.moveTo(rect.width - from.x, from.y);
+        ctx.lineTo(rect.width - to.x, to.y);
+        ctx.stroke();
+      }
+    }
+
+    function drawDot(point) {
+      const size = Number(controls.size.value);
+      ctx.beginPath();
+      if (state.tool === "marker") ctx.globalAlpha = Math.min(Number(controls.opacity.value) / 100, .42);
+      ctx.arc(point.x, point.y, Math.max(size / 2, 1), 0, Math.PI * 2);
+      ctx.fill();
+      if (controls.mirror.checked) {
+        const rect = stage.getBoundingClientRect();
+        ctx.beginPath();
+        ctx.arc(rect.width - point.x, point.y, Math.max(size / 2, 1), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function spray(point) {
+      const radius = Number(controls.size.value);
+      const density = Math.max(14, Math.floor(radius * 1.4));
+      for (let i = 0; i < density; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const distance = Math.random() * radius;
+        const x = point.x + Math.cos(angle) * distance;
+        const y = point.y + Math.sin(angle) * distance;
+        ctx.globalAlpha = (Number(controls.opacity.value) / 100) * Math.random();
+        ctx.fillRect(x, y, 1.4, 1.4);
+        if (controls.mirror.checked) {
+          const rect = stage.getBoundingClientRect();
+          ctx.fillRect(rect.width - x, y, 1.4, 1.4);
+        }
+      }
+    }
+
+    function fillWithColor() {
+      const rect = stage.getBoundingClientRect();
+      ctx.save();
+      ctx.globalAlpha = Number(controls.opacity.value) / 100;
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = controls.color.value;
+      ctx.fillRect(0, 0, rect.width, rect.height);
+      ctx.restore();
+    }
+
+    function saveHistory() {
+      state.history.push(canvas.toDataURL("image/png"));
+      if (state.history.length > state.maxHistory) state.history.shift();
+    }
+
+    function restore(dataUrl) {
+      const image = new Image();
+      image.onload = () => {
+        const rect = stage.getBoundingClientRect();
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        ctx.drawImage(image, 0, 0, rect.width, rect.height);
+      };
+      image.src = dataUrl;
+    }
+
+    function undo() {
+      if (!state.history.length) return showToast("Nothing to undo yet");
+      state.redo.push(canvas.toDataURL("image/png"));
+      restore(state.history.pop());
+      controls.status.textContent = "Undo";
+    }
+
+    function redo() {
+      if (!state.redo.length) return showToast("Nothing to redo yet");
+      state.history.push(canvas.toDataURL("image/png"));
+      restore(state.redo.pop());
+      controls.status.textContent = "Redo";
+    }
+
+    function clearCanvas(record = true) {
+      if (record) saveHistory();
+      const rect = stage.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      ctx.save();
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = state.background;
+      ctx.fillRect(0, 0, rect.width, rect.height);
+      ctx.restore();
+      controls.status.textContent = "Canvas cleared";
+    }
+
+    function saveLocal() {
+      localStorage.setItem("dark-drawing-studio-image", exportCanvas().toDataURL("image/png"));
+      localStorage.setItem("dark-drawing-studio-bg", state.background);
+      showToast("Saved to this browser");
+    }
+
+    function loadSaved() {
+      state.background = localStorage.getItem("dark-drawing-studio-bg") || controls.background.value;
+      controls.background.value = state.background;
+      const saved = localStorage.getItem("dark-drawing-studio-image");
+      if (saved) restore(saved);
+      else clearCanvas(false);
+    }
+
+    function download() {
+      const name = (controls.fileName.value || "drawing").trim().replace(/[^a-z0-9-_]+/gi, "-").replace(/^-|-$/g, "") || "drawing";
+      const link = document.createElement("a");
+      link.download = `${name}.png`;
+      link.href = exportCanvas().toDataURL("image/png");
+      link.click();
+      showToast("PNG download started");
+    }
+
+    function exportCanvas() {
+      const out = document.createElement("canvas");
+      out.width = canvas.width;
+      out.height = canvas.height;
+      const outCtx = out.getContext("2d");
+      outCtx.fillStyle = state.background;
+      outCtx.fillRect(0, 0, out.width, out.height);
+      outCtx.drawImage(canvas, 0, 0);
+      return out;
+    }
+
+    function newCanvas() {
+      state.history = [];
+      state.redo = [];
+      clearCanvas(false);
+      localStorage.removeItem("dark-drawing-studio-image");
+      showToast("Fresh canvas ready");
+    }
+
+    function renderSwatches() {
+      const wrap = document.querySelector("#swatches");
+      wrap.innerHTML = "";
+      swatchColors.forEach((color) => {
+        const btn = document.createElement("button");
+        btn.className = "swatch";
+        btn.type = "button";
+        btn.style.background = color;
+        btn.title = color;
+        btn.setAttribute("aria-label", `Use color ${color}`);
+        btn.addEventListener("click", () => {
+          controls.color.value = color;
+          updateSwatches();
+          renderPreview();
+        });
+        wrap.appendChild(btn);
+      });
+      updateSwatches();
+    }
+
+    function updateSwatches() {
+      document.querySelectorAll(".swatch").forEach((btn) => {
+        btn.classList.toggle("active", btn.title.toLowerCase() === controls.color.value.toLowerCase());
+      });
+    }
+
+    function setTool(tool) {
+      state.tool = tool;
+      document.querySelectorAll("[data-tool]").forEach((btn) => btn.classList.toggle("active", btn.dataset.tool === tool));
+      controls.status.textContent = `${toolLabel()} selected`;
+      renderPreview();
+    }
+
+    function toolLabel() {
+      return state.tool.charAt(0).toUpperCase() + state.tool.slice(1);
+    }
+
+    function renderPreview() {
+      pctx.clearRect(0, 0, preview.width, preview.height);
+      pctx.fillStyle = "#0d121a";
+      pctx.fillRect(0, 0, preview.width, preview.height);
+      if (state.tool === "fill") {
+        pctx.fillStyle = controls.color.value;
+        pctx.globalAlpha = Number(controls.opacity.value) / 100;
+        pctx.fillRect(18, 18, preview.width - 36, preview.height - 36);
+        pctx.globalAlpha = 1;
+      }
+      pctx.strokeStyle = state.tool === "eraser" ? state.background : controls.color.value;
+      pctx.lineWidth = Math.min(Number(controls.size.value), 52);
+      pctx.lineCap = controls.cap.value;
+      pctx.globalAlpha = state.tool === "marker" ? .42 : Number(controls.opacity.value) / 100;
+      pctx.shadowBlur = controls.glow.checked && state.tool !== "eraser" ? 16 : 0;
+      pctx.shadowColor = controls.color.value;
+      pctx.beginPath();
+      pctx.moveTo(34, 48);
+      if (state.tool === "line") pctx.lineTo(226, 28);
+      else pctx.bezierCurveTo(82, 12, 150, 68, 226, 28);
+      pctx.stroke();
+      pctx.globalAlpha = 1;
+      pctx.shadowBlur = 0;
+      controls.sizeValue.textContent = `${controls.size.value} px`;
+      controls.opacityValue.textContent = `${controls.opacity.value}%`;
+      updateSwatches();
+    }
+
+    function initAudio() {
+      if (!state.audio) {
+        const AudioEngine = window.AudioContext || window.webkitAudioContext;
+        if (AudioEngine) state.audio = new AudioEngine();
+      }
+      if (state.audio?.state === "suspended") state.audio.resume();
+    }
+
+    function playCuteSound(point, force = false) {
+      if (!controls.sound.checked) return;
+      initAudio();
+      if (!state.audio) return;
+      const now = performance.now();
+      if (!force && now - state.lastSoundAt < 75) return;
+      state.lastSoundAt = now;
+      const osc = state.audio.createOscillator();
+      const gain = state.audio.createGain();
+      const pan = state.audio.createStereoPanner ? state.audio.createStereoPanner() : null;
+      const rect = stage.getBoundingClientRect();
+      const base = 420 + (point.y / Math.max(rect.height, 1)) * 220;
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(base, state.audio.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(base * 1.5, state.audio.currentTime + .06);
+      gain.gain.setValueAtTime(.0001, state.audio.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.045, state.audio.currentTime + .012);
+      gain.gain.exponentialRampToValueAtTime(.0001, state.audio.currentTime + .09);
+      if (pan) {
+        pan.pan.value = Math.max(-.7, Math.min(.7, (point.x / Math.max(rect.width, 1)) * 2 - 1));
+        osc.connect(gain).connect(pan).connect(state.audio.destination);
+      } else {
+        osc.connect(gain).connect(state.audio.destination);
+      }
+      osc.start();
+      osc.stop(state.audio.currentTime + .1);
+    }
+
+    function applyAestheticToggles() {
+      stage.classList.toggle("grid-on", controls.grid.checked);
+      stage.classList.toggle("paper-on", controls.paper.checked);
+      controls.status.textContent = "Canvas style updated";
+    }
+
+    function showToast(message) {
+      controls.toast.textContent = message;
+      controls.toast.classList.add("show");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => controls.toast.classList.remove("show"), 1900);
+    }
+
+    document.querySelectorAll("[data-tool]").forEach((btn) => btn.addEventListener("click", () => setTool(btn.dataset.tool)));
+    controls.color.addEventListener("input", renderPreview);
+    controls.background.addEventListener("input", () => {
+      state.background = controls.background.value;
+      saveHistory();
+      clearCanvas(false);
+    });
+    controls.size.addEventListener("input", renderPreview);
+    controls.opacity.addEventListener("input", renderPreview);
+    controls.cap.addEventListener("change", renderPreview);
+    controls.glow.addEventListener("change", renderPreview);
+    controls.mirror.addEventListener("change", () => {
+      controls.status.textContent = controls.mirror.checked ? "Mirror draw on" : "Mirror draw off";
+      renderPreview();
+    });
+    controls.grid.addEventListener("change", applyAestheticToggles);
+    controls.paper.addEventListener("change", applyAestheticToggles);
+    controls.sound.addEventListener("change", () => {
+      if (controls.sound.checked) initAudio();
+      showToast(controls.sound.checked ? "Cute draw sound on" : "Cute draw sound off");
+    });
+    document.querySelector("#undoBtn").addEventListener("click", undo);
+    document.querySelector("#redoBtn").addEventListener("click", redo);
+    document.querySelector("#saveBtn").addEventListener("click", saveLocal);
+    document.querySelector("#downloadBtn").addEventListener("click", download);
+    document.querySelector("#newBtn").addEventListener("click", newCanvas);
+    document.querySelector("#clearBtn").addEventListener("click", () => clearCanvas(true));
+
+    canvas.addEventListener("pointerdown", (event) => {
+      canvas.setPointerCapture(event.pointerId);
+      beginDraw(event);
+    });
+    canvas.addEventListener("pointermove", moveDraw);
+    canvas.addEventListener("pointerup", endDraw);
+    canvas.addEventListener("pointercancel", endDraw);
+    window.addEventListener("resize", fitCanvas);
+
+    renderSwatches();
+    renderPreview();
+    requestAnimationFrame(fitCanvas);
+  </script>
+</body>
+</html>
